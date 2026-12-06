@@ -5,7 +5,7 @@ import { prisma } from './lib/prisma.js'
 import { customer, email, hash, HttpError, newSession, passwordHash, rateLimit, sessionToken, token } from './security.js'
 
 // Only the project's public key is needed; Google OAuth secrets stay in Supabase.
-const projectUrl = () => (process.env.SUPABASE_URL ?? 'https://kaeespcylucvsazfdaks.supabase.co').replace(/\/$/, '')
+const projectUrl = () => (process.env.SUPABASE_URL ?? 'https://irgbajayqgsruibmjtbp.supabase.co').replace(/\/$/, '')
 const publicKey = () => process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY
 const origin = () => process.env.CLIENT_ORIGIN ?? 'http://127.0.0.1:5173'
 const callbackUrl = () => process.env.GOOGLE_AUTH_CALLBACK_URL ?? `${origin()}/api/accounts/google/callback`

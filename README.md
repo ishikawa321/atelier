@@ -28,23 +28,23 @@ Payments default to test mode. Configure your own provider keys and webhook secr
 
 ## Google sign-in with Supabase
 
-The account screens support Google signup/login through Supabase Auth project `kaeespcylucvsazfdaks`. Existing email accounts can explicitly connect Google from Account settings. ATELIER continues to manage its customer/order records and HTTP-only sessions in the existing application database.
+The account screens support Google signup/login through Supabase Auth project `irgbajayqgsruibmjtbp`. Existing email accounts can explicitly connect Google from Account settings. ATELIER continues to manage its customer/order records and HTTP-only sessions in the existing application database.
 
 1. In Google Cloud / Google Auth Platform, create a Web application OAuth client. Configure the consent screen and the `openid`, email, and profile scopes. Add your local/deployed website origin to its authorized JavaScript origins.
 2. Add this authorized Google redirect URI:
 
    ```text
-   https://kaeespcylucvsazfdaks.supabase.co/auth/v1/callback
+   https://irgbajayqgsruibmjtbp.supabase.co/auth/v1/callback
    ```
 
-3. In [Supabase Google provider settings](https://supabase.com/dashboard/project/kaeespcylucvsazfdaks/auth/providers?provider=Google), enable Google and save the Google Client ID and Client Secret there. Google credentials are not placed in the frontend or repository.
+3. In [Supabase Google provider settings](https://supabase.com/dashboard/project/irgbajayqgsruibmjtbp/auth/providers?provider=Google), enable Google and save the Google Client ID and Client Secret there. Google credentials are not placed in the frontend or repository.
 4. In Supabase Authentication URL Configuration, allow these exact app callbacks:
    - Local: `http://127.0.0.1:5173/api/accounts/google/callback`
    - Production: `https://YOUR-WEBSITE-DOMAIN/api/accounts/google/callback`
 5. Configure the backend environment:
 
    ```dotenv
-   SUPABASE_URL=https://kaeespcylucvsazfdaks.supabase.co
+   SUPABASE_URL=https://irgbajayqgsruibmjtbp.supabase.co
    SUPABASE_PUBLISHABLE_KEY=your_project_publishable_key
    CLIENT_ORIGIN=http://127.0.0.1:5173
    GOOGLE_AUTH_CALLBACK_URL=http://127.0.0.1:5173/api/accounts/google/callback

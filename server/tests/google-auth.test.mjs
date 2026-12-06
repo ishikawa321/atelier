@@ -67,7 +67,7 @@ test('Google PKCE sign-up, returning sign-in, explicit linking, replay protectio
     return {cookie:[cookie,flowCookie].filter(Boolean).join('; '),attempt}
   }
   try {
-    delete process.env.SUPABASE_PUBLISHABLE_KEY
+    process.env.SUPABASE_PUBLISHABLE_KEY=''
     delete process.env.SUPABASE_ANON_KEY
     assert.equal((await request('/accounts/google/config')).data.enabled,false)
     assert.equal((await request('/accounts/google/start','POST',{})).status,503)
