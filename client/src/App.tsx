@@ -5,7 +5,7 @@ const OrdersPage = lazy(() => import('./pages/OrdersPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const SupportPage = lazy(() => import('./pages/SupportPage'))
 import { lazy, Suspense, useEffect } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Container from './components/ui/Container'
 import AnnouncementBar from './components/layout/AnnouncementBar'
 import Header from './components/layout/Header'
@@ -91,7 +91,7 @@ export default function App() {
 
           <Route
             path="/new-arrivals"
-            element={<ShopPage title="New Arrivals" newArrivalsOnly />}
+            element={<Navigate to="/shop" replace />}
           />
 
           <Route

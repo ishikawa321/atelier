@@ -79,7 +79,7 @@ export default function Hero() {
               sm:flex-row sm:items-center sm:gap-8"
           >
             <Link
-              to="/new-arrivals"
+              to="/shop"
               className="inline-flex min-h-13 items-center
                 justify-center border border-white bg-white
                 px-7 py-3 text-xs font-semibold uppercase
@@ -88,7 +88,7 @@ export default function Hero() {
                 focus-visible:outline-white
                 motion-reduce:transition-none"
             >
-              Shop New Arrivals
+              Shop the Collection
             </Link>
 
             <Link

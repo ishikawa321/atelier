@@ -31,7 +31,7 @@ test('homepage, collections, and wishlist render API records with non-seed produ
       const { default: Component } = await server.ssrLoadModule(path)
       return renderToStaticMarkup(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [route] }, React.createElement(Routes, null, React.createElement(Route, { path: pattern, element: React.createElement(Component) })))))
     }
-    for (const section of ['NewArrivals', 'BestSellers', 'ShopTheLook']) {
+    for (const section of ['BestSellers', 'ShopTheLook']) {
       assert.match(await render(`/src/components/home/${section}.tsx`), /Database-only jacket/)
     }
     const details = await render('/src/pages/ProductDetailsPage.tsx', '/products/database-only-product', '/products/:slug')
@@ -61,7 +61,6 @@ test('homepage, collections, and wishlist render API records with non-seed produ
     assert.match(wishlist, /Remove unavailable saved products/)
 
     client.setQueryData(['products'], [])
-    assert.match(await render('/src/components/home/NewArrivals.tsx'), /No new arrivals are available/)
     assert.match(await render('/src/components/home/BestSellers.tsx'), /No best sellers are featured/)
     assert.match(await render('/src/pages/CollectionsPage.tsx', '/collections/database-edit', '/collections/:slug'), /No products are currently available/)
   } finally { client.clear(); await server.close() }

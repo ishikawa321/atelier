@@ -9,8 +9,8 @@ import { fetchProducts } from '../lib/productsApi'
 import { getShopFilterGroups } from '../data/shopFilters'
 import type { ShopFilterKey } from '../data/shopFilters'
 
-type ShopPageProps = { title?: string; newArrivalsOnly?: boolean }
-export default function ShopPage({ title = 'The Collection', newArrivalsOnly = false }: ShopPageProps) {
+type ShopPageProps = { title?: string }
+export default function ShopPage({ title = 'The Collection' }: ShopPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = searchParams.get('q') ?? ''
@@ -27,7 +27,6 @@ export default function ShopPage({ title = 'The Collection', newArrivalsOnly = f
   function resetFilters() { setSearchParams({}, { replace: true }) }
   const normalizedQuery = query.trim().toLowerCase()
   const products = (catalog.data ?? []).filter((product) => {
-    if (newArrivalsOnly && !product.isNew) return false
     if (filters.category && !product.departments.some((department) => department === filters.category)) return false
     if (filters.type && product.category !== filters.type) return false
     if (filters.size && !product.sizes.includes(filters.size)) return false
@@ -54,8 +53,8 @@ export default function ShopPage({ title = 'The Collection', newArrivalsOnly = f
   return <main className="pb-16 pt-10 sm:pt-12 lg:pb-24 lg:pt-14">
     <Container>
       <header className="mb-7 grid items-end gap-5 sm:mb-9 md:grid-cols-[1fr_320px] md:gap-12">
-        <div><p className="eyebrow mb-3 text-taupe">{newArrivalsOnly ? 'THE LATEST CHAPTER' : 'THE ATELIER. WARDROBE'}</p><h1 className="font-display text-[46px] leading-[1.04] tracking-[-0.025em] sm:text-[60px]">{title}</h1></div>
-        <p className="max-w-sm text-sm leading-7 text-muted md:pb-1">{newArrivalsOnly ? 'Fresh additions, familiar ease. Meet the newest pieces in your everyday rotation.' : 'Everyday pieces. Endless possibilities. Find the essentials you’ll reach for, again and again.'}</p>
+        <div><p className="eyebrow mb-3 text-taupe">THE ATELIER. WARDROBE</p><h1 className="font-display text-[46px] leading-[1.04] tracking-[-0.025em] sm:text-[60px]">{title}</h1></div>
+        <p className="max-w-sm text-sm leading-7 text-muted md:pb-1">Everyday pieces. Endless possibilities. Find the essentials for your everyday wardrobe.</p>
       </header>
       <nav aria-label="Shop departments" className="flex gap-6 overflow-x-auto border-b border-border sm:gap-9">
         {[{ value: '', label: 'All pieces' }, ...department.options].map((option) => <button key={option.value} type="button" aria-pressed={filters.category === option.value} onClick={() => updateFilter('category', option.value)} className={`min-h-12 shrink-0 whitespace-nowrap border-b-2 pb-3 pt-2 text-[11px] font-medium uppercase tracking-[0.1em] transition-colors sm:text-xs ${filters.category === option.value ? 'border-charcoal text-charcoal' : 'border-transparent text-muted hover:text-charcoal'}`}>{option.label}</button>)}

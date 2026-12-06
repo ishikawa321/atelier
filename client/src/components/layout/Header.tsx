@@ -6,7 +6,6 @@ import { useCartStore } from '../../store/cartStore'
 
 const navigation = [
   { label: 'Shop', to: '/shop' },
-  { label: 'New Arrivals', to: '/new-arrivals' },
   { label: 'Collections', to: '/collections' },
   { label: 'About', to: '/about' },
 ]

@@ -1,6 +1,5 @@
 import Hero from '../components/home/Hero'
 import FeaturedCategories from '../components/home/FeaturedCategories'
-import NewArrivals from '../components/home/NewArrivals'
 import BrandStory from '../components/home/BrandStory'
 import BestSellers from '../components/home/BestSellers'
 import SeasonalCampaign from '../components/home/SeasonalCampaign'
@@ -15,7 +14,6 @@ export default function HomePage() {
     <main>
       <Hero />
       <FeaturedCategories />
-      <NewArrivals />
       <BrandStory />
       <BestSellers />
       <SeasonalCampaign />
