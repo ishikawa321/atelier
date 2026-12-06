@@ -58,6 +58,23 @@ The button checks the Google provider's availability. OAuth uses a one-time brow
 
 Google Cloud provider setup and a real Google consent/login remain required for end-to-end verification. See [Supabase's Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 
+## Vercel deployment
+
+The root `vercel.json` configures two Vercel Services: Vite in `client` and Express in `server`. `/api` requests keep their original path and go to Express; other requests go to the frontend with a React Router fallback. See [Vercel's Services guide](https://vercel.com/kb/guide/vercel-services).
+
+1. Import this repository with Root Directory `./` and the Services application preset. Keep both services together. Refresh the import screen after pulling the latest GitHub commit.
+2. Add server environment variables in Vercel before deployment:
+   - `DATABASE_URL`: a hosted PostgreSQL connection URL, including the provider's SSL options. For Supabase, use the transaction pooler connection from Connect and its database password. Localhost database credentials cannot work on Vercel.
+   - `CLIENT_ORIGIN`: the exact production origin, such as `https://YOUR-PROJECT.vercel.app`, without a trailing slash.
+   - `SUPABASE_URL`: `https://irgbajayqgsruibmjtbp.supabase.co`.
+   - `SUPABASE_PUBLISHABLE_KEY`: the project's publishable key.
+   - `GOOGLE_AUTH_CALLBACK_URL`: `https://YOUR-PROJECT.vercel.app/api/accounts/google/callback`.
+   - `PAYMENT_MODE=test`, plus provider credentials from `server/.env.example` for the services you enable.
+3. Apply the application schema to the hosted database with `npx prisma migrate deploy --config prisma7.config.ts` from `server`, using that database's connection credentials. Use a direct or session connection for migrations when required by your provider. Existing local products and orders are not automatically copied to the hosted database.
+4. Deploy, add the production Google callback to Supabase's redirect allow list, and check `/api/health`, Shop, and Account on the deployed URL.
+
+The Vercel entrypoint exports the Express app without the local server's interval worker. Scheduled payment reconciliation and queued email delivery need a separately scheduled worker before those workflows are production-ready. Admin image uploads currently use local disk and need persistent object storage for Vercel; use externally hosted image URLs in the meantime. Never upload your local `.env` to GitHub.
+
 ## Checks
 
 From `client`: `npm run build`, `npm run lint`, and `npm test`.

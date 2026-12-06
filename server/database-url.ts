@@ -1,6 +1,8 @@
 import 'dotenv/config'
 
 export function getDatabaseUrl(): string {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL
+
   const password = process.env.DATABASE_PASSWORD
 
   if (!password) {
