@@ -1,3 +1,4 @@
+import { requireRecentGoogle } from './googleAuth.js'
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import { prisma } from './lib/prisma.js'
@@ -45,10 +46,12 @@ features.post('/accounts/guest', rateLimit, async (req, res) => {
 })
 features.post('/accounts/password', rateLimit, async (req, res) => {
   const user = await customer(req)
-  if (user.guestEmail || !await passwordMatches(req.body.currentPassword, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
+  if (user.guestEmail) throw new HttpError(400, 'Create an account before setting a password.')
+  if (!user.passwordEnabled) await requireRecentGoogle(req)
+  else if (!await passwordMatches(req.body.currentPassword, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
   const nextHash = await passwordHash(req.body.password)
   await prisma.$transaction(async (tx) => {
-    await tx.customer.update({ where: { id: user.id }, data: { passwordHash: nextHash } })
+    await tx.customer.update({ where: { id: user.id }, data: { passwordHash: nextHash, passwordEnabled: true } })
     await tx.session.deleteMany({ where: { customerId: user.id } })
     await tx.passwordReset.deleteMany({ where: { customerId: user.id } })
   })
@@ -61,7 +64,8 @@ features.post('/accounts/verification', rateLimit, async (req, res) => {
   if (user.guestEmail) throw new HttpError(400, 'Guest checkout does not require account verification.')
   const secret = token()
   const target = req.body.email ? email(req.body.email) : user.email
-  if (target !== user.email && !await passwordMatches(req.body.password, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
+  if (target !== user.email && !user.passwordEnabled) await requireRecentGoogle(req)
+  else if (target !== user.email && !await passwordMatches(req.body.password, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
   if (target !== user.email && await prisma.customer.findUnique({ where: { email: target } })) throw new HttpError(409, 'That email is already in use.')
   await prisma.$transaction(async (tx) => {
     await tx.accountAction.create({ data: { tokenHash: hash(secret), customerId: user.id, kind: 'email', email: target, expiresAt: new Date(Date.now() + 30 * 60000) } })
@@ -85,7 +89,10 @@ features.post('/accounts/verify', rateLimit, async (req, res) => {
 })
 features.delete('/accounts/profile', rateLimit, async (req, res) => {
   const user = await customer(req)
-  if (!user.guestEmail && !await passwordMatches(req.body.password, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
+  if (!user.guestEmail && !user.passwordEnabled) {
+    await requireRecentGoogle(req)
+    if (req.body.confirmation !== 'DELETE') throw new HttpError(400, 'Type DELETE to confirm account deletion.')
+  } else if (!user.guestEmail && !await passwordMatches(req.body.password, user.passwordHash)) throw new HttpError(400, 'Current password is incorrect.')
   await prisma.$transaction(async (tx) => {
     if (await tx.order.count({ where: { customerId: user.id, status: { notIn: ['delivered', 'cancelled', 'refunded'] } } })) throw new HttpError(409, 'Complete or cancel your open orders before deleting your account.')
     await tx.session.deleteMany({ where: { customerId: user.id } })
@@ -98,7 +105,7 @@ features.delete('/accounts/profile', rateLimit, async (req, res) => {
     await tx.emailJob.deleteMany({ where: { to: address } })
     await tx.contactMessage.deleteMany({ where: { email: address } })
     await tx.order.updateMany({ where: { customerId: user.id }, data: { delivery: {}, trackingNumber: '', trackingUrl: '' } })
-    await tx.customer.update({ where: { id: user.id }, data: { name: 'Deleted customer', email: `deleted-${randomUUID()}@deleted.invalid`, guestEmail: null, passwordHash: await passwordHash(token()), role: 'customer', cart: [], wishlist: [], emailVerified: false } })
+    await tx.customer.update({ where: { id: user.id }, data: { name: 'Deleted customer', email: `deleted-${randomUUID()}@deleted.invalid`, guestEmail: null, supabaseUserId: null, passwordEnabled: false, passwordHash: await passwordHash(token()), role: 'customer', cart: [], wishlist: [], emailVerified: false } })
   })
   res.clearCookie('atelier_session', { path: '/' }).json({ message: 'Account deleted. Anonymized order records are retained.' })
 })

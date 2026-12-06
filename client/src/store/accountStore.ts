@@ -4,7 +4,7 @@ import { useCartStore } from './cartStore'
 import type { CartItem } from './cartStore'
 import { useWishlistStore } from './wishlistStore'
 
-type User = { id: string; name: string; email: string; role: string; emailVerified?: boolean; isGuest?: boolean }
+type User = { id: string; name: string; email: string; role: string; emailVerified?: boolean; isGuest?: boolean; hasPassword?: boolean; googleConnected?: boolean }
 type Session = { user: User | null; cart?: CartItem[]; wishlist?: string[] }
 type AccountState = { user: User | null; ready: boolean; error: string; initialize: () => Promise<void>; authenticate: (mode: 'login' | 'register', data: Record<string, string>) => Promise<void>; logout: () => Promise<void>; retrySync: () => Promise<void> }
 let hydrating = false
@@ -48,7 +48,11 @@ async function sync() {
 export const useAccountStore = create<AccountState>((set) => ({
   user: null, ready: false, error: '',
   initialize: async () => {
-    try { applySession(await api<Session>('/accounts/session')) }
+    try {
+      const googleReturn = typeof window !== 'undefined' && window.location.pathname === '/account' && ['success', 'linked'].includes(new URLSearchParams(window.location.search).get('google') ?? '')
+      applySession(await api<Session>('/accounts/session'), googleReturn)
+      if (googleReturn) await sync()
+    }
     catch (error) { set({ ready: true, error: (error as Error).message }) }
   },
   authenticate: async (mode, data) => {

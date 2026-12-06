@@ -72,6 +72,8 @@ model Customer {
   email String @unique
   name String
   passwordHash String
+  passwordEnabled Boolean @default(true)
+  supabaseUserId String? @unique
   role String @default("customer")
   cart Json @default("[]")
   wishlist Json @default("[]")
@@ -90,7 +92,19 @@ model Session {
   tokenHash String @id
   customerId String
   expiresAt DateTime
+  authProvider String @default("password")
+  authenticatedAt DateTime @default(now())
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+}
+
+model OAuthAttempt {
+  tokenHash String @id
+  verifier String
+  intent String
+  customerId String?
+  sessionHash String?
+  expiresAt DateTime
   @@index([expiresAt])
 }
 

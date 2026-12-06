@@ -49,10 +49,10 @@ export async function admin(req: Request) {
   if (user.role !== 'admin') throw new HttpError(403, 'Administrator access is required.')
   return user
 }
-export async function newSession(req: Request, res: Response, customerId: string) {
+export async function newSession(req: Request, res: Response, customerId: string, authProvider = 'password') {
   await prisma.session.deleteMany({ where: { tokenHash: hash(sessionToken(req)) } })
   const secret = token()
-  await prisma.session.create({ data: { tokenHash: hash(secret), customerId, expiresAt: new Date(Date.now() + 7 * 86400000) } })
+  await prisma.session.create({ data: { tokenHash: hash(secret), customerId, authProvider, expiresAt: new Date(Date.now() + 7 * 86400000) } })
   res.cookie('atelier_session', secret, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 7 * 86400000 })
 }
 const attempts = new Map<string, { count: number; reset: number }>()
@@ -66,7 +66,7 @@ export function rateLimit(req: Request, res: Response, next: NextFunction) {
   if (record.count > 25) { res.status(429).json({ message: 'Too many requests. Please try again in 15 minutes.' }); return }
   next()
 }
-export const publicCustomer = (user: { id: string; email: string; name: string; role: string; emailVerified?: boolean; guestEmail?: string | null }) => ({ id: user.id, email: user.guestEmail ?? user.email, name: user.name, role: user.role, emailVerified: user.emailVerified ?? false, isGuest: Boolean(user.guestEmail) })
+export const publicCustomer = (user: { id: string; email: string; name: string; role: string; emailVerified?: boolean; guestEmail?: string | null; passwordEnabled?: boolean; supabaseUserId?: string | null }) => ({ id: user.id, email: user.guestEmail ?? user.email, name: user.name, role: user.role, emailVerified: user.emailVerified ?? false, isGuest: Boolean(user.guestEmail), hasPassword: user.passwordEnabled ?? true, googleConnected: Boolean(user.supabaseUserId) })
 export function delivery(value: unknown) {
   if (!value || typeof value !== 'object') throw new HttpError(400, 'Delivery address is required.')
   const data = value as Record<string, unknown>

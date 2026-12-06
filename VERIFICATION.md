@@ -1,4 +1,4 @@
-﻿# ATELIER verification — 2026-11-16
+# ATELIER verification — 2026-11-16
 
 ## Update — 2026-12-06
 
@@ -10,6 +10,15 @@
 - Inspected `artifacts/account-mobile.png` and `artifacts/admin-content.png`.
 - Actual Stripe/PayMongo sandbox purchases, provider-delivered notifications/refunds, and Resend delivery remain unverified. API tests simulate provider HTTP transports. No live payment, production deployment, real shipment, or real campaign was performed. Courier tracking is manual, as requested.
 - Configuration and workflows are documented in `server/PAYMENTS.md` and `server/.env.example`.
+
+## Google auth and account design update
+
+- Added Google signup/login through Supabase Auth and an explicit linking flow for existing customers. Applied the local Google-auth migration and regenerated Prisma.
+- Security integration tests simulate Supabase Auth and cover server-side identity checks, one-time PKCE/callback consumption, missing/expired browser flow, invalid origin, cancellation, provider errors, verified-email requirements, returning accounts, email collision protection, explicit linking, recent Google authentication for security changes, and adding a password to a Google account.
+- Chromium covers the new sign-in/signup/recovery screens, Google redirect/cancellation handling, password visibility, confirmation mismatch, successful email registration/login, and 390px overflow checks. Screenshots: `artifacts/signin-desktop.png`, `artifacts/signup-desktop.png`, `artifacts/signin-mobile.png`, and `artifacts/signup-mobile.png`.
+- The Google provider is not yet enabled in the user's Supabase project. No connected Supabase management session or project publishable key was available. Actual Google consent/login is not verified; browser tests simulate only the Google-launch response while exercising real local email authentication.
+- Full checks pass: 9 backend/browser tests and 12 frontend tests; both production builds and frontend lint pass.
+- Setup steps, exact callback URLs, and required environment names are in the root README.
 
 The notes below preserve the earlier verification record from 2026-11-16; the browser limitation in that record is resolved by the checks above.
 

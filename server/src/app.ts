@@ -1,3 +1,4 @@
+import { googleAuth } from './googleAuth.js'
 import { resolve } from 'node:path'
 import { accounts } from './accounts.js'
 import { commerce } from './commerce.js'
@@ -96,6 +97,7 @@ export function createApp(clientOrigin: string) {
     next()
   })
   app.use(express.json({ limit: '200kb' }))
+  app.use('/api/accounts/google', googleAuth)
   app.use('/api/accounts', accounts)
   app.use('/api/admin', adminRoutes)
   app.use('/api', features, commerce, support)

@@ -18,7 +18,7 @@ accounts.post('/login', rateLimit, async (req, res) => {
   const user = await prisma.customer.findUnique({ where: { email: email(req.body.email) } })
   // Always run the password derivation, including for unknown accounts.
   const valid = await passwordMatches(req.body.password, user?.passwordHash ?? `${'0'.repeat(64)}:${'0'.repeat(128)}`)
-  if (!user || user.guestEmail || !valid) throw new HttpError(401, 'Email or password is incorrect.')
+  if (!user || !user.passwordEnabled || user.guestEmail || !valid) throw new HttpError(401, 'Email or password is incorrect.')
   await newSession(req, res, user.id)
   res.json({ user: publicCustomer(user), cart: user.cart, wishlist: user.wishlist })
 })
@@ -78,7 +78,7 @@ accounts.post('/reset-password', rateLimit, async (req, res) => {
     if (!reset || reset.expiresAt < new Date()) throw new HttpError(400, 'This reset link is invalid or expired.')
     const consumed = await tx.passwordReset.deleteMany({ where: { tokenHash, expiresAt: { gt: new Date() } } })
     if (consumed.count !== 1) throw new HttpError(400, 'This reset link has already been used.')
-    await tx.customer.update({ where: { id: reset.customerId }, data: { passwordHash: nextHash } })
+    await tx.customer.update({ where: { id: reset.customerId }, data: { passwordHash: nextHash, passwordEnabled: true } })
     await tx.session.deleteMany({ where: { customerId: reset.customerId } })
     await tx.passwordReset.deleteMany({ where: { customerId: reset.customerId } })
   })
