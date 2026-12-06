@@ -73,6 +73,7 @@ test('browser: guest buys with COD, admin adds tracking, and mobile account form
     await page.screenshot({path:resolve('../artifacts/admin-content.png'),fullPage:true})
     await page.setViewportSize({width:390,height:844})
     await page.goto(`${origin}/account`)
+    await page.getByRole('button',{name:'Sign-in & security',exact:true}).click()
     await page.getByRole('heading',{name:'Password',exact:true}).waitFor()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile account page must not overflow')
     await page.screenshot({path:resolve('../artifacts/account-mobile.png'),fullPage:true})

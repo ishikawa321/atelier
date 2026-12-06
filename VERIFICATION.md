@@ -11,6 +11,14 @@
 - Actual Stripe/PayMongo sandbox purchases, provider-delivered notifications/refunds, and Resend delivery remain unverified. API tests simulate provider HTTP transports. No live payment, production deployment, real shipment, or real campaign was performed. Courier tracking is manual, as requested.
 - Configuration and workflows are documented in `server/PAYMENTS.md` and `server/.env.example`.
 
+## Account and catalog UI redesign
+
+- Signed-in Account now uses a responsive sidebar with Personal details, Addresses, and Sign-in & security views. Profile details, order/wishlist links, address cards, empty states, and inline address editing replace the long form page. Google/password/email settings expand on demand; account removal is separate.
+- Shop and New Arrivals now use department tabs, a compact search/sort toolbar, collapsible category/size/color/price filters, removable selection chips, and product-first spacing.
+- Frontend build, lint, and all 12 tests pass. Backend/browser suite: all 10 tests pass.
+- Browser checks cover profile saving, address create/edit/remove, connected-Google security rendering, catalog department/size filtering, sort order, search/empty/reset states, filters after reload, and desktop/390px layouts. Screenshots inspected for account profile/security and catalog default/expanded-filter states. No browser page errors or mobile horizontal overflow were observed.
+- Local screenshots are saved under `artifacts/account-*-desktop.png`, `artifacts/account-*-mobile.png`, `artifacts/shop-*.png`, `artifacts/new-arrivals-*.png`, and `artifacts/catalog-filters-*.png`.
+
 ## Google auth and account design update
 
 - Added Google signup/login through Supabase Auth and an explicit linking flow for existing customers. Applied the local Google-auth migration and regenerated Prisma.
